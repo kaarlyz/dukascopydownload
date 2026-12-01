@@ -1,0 +1,17 @@
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Partial or downloaded market data files
+*.part
+*.csv
+*.csv.gz
+*.jsonl
+downloads/
+market_data/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

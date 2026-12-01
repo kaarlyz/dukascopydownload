@@ -1,0 +1,10 @@
+{
+  "name": "dukascopy-tui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TUI market data downloader powered by Dukascopy historical feed",
+  "dependencies": {
+    "dukascopy-node": "^1.35.0"
+  }
+}
