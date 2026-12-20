@@ -6,11 +6,15 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import net  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_PATH = BASE_DIR / "data" / "binance_futures_instruments.json"
@@ -53,7 +57,7 @@ def s3_list(prefix: str, delimiter: str = "", max_keys: int = 1000, marker: str 
         params["marker"] = marker
     url = f"{S3_BASE}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with net.urlopen(req, timeout=20) as resp:
         return ET.fromstring(resp.read())
 
 

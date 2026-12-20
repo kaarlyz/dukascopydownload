@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import sys
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import net  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_PATH = BASE_DIR / "data" / "binance_instruments.json"
@@ -65,7 +69,7 @@ QUOTE_NAMES = {
 
 def http_get_json(url: str, timeout: int = 20):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with net.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 

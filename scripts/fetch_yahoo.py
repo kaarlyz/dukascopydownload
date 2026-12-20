@@ -23,6 +23,7 @@ from common import (  # noqa: E402
     format_num,
     format_ts_ms,
 )
+import net  # noqa: E402
 
 CHART_HOSTS = (
     "https://query1.finance.yahoo.com/v8/finance/chart",
@@ -65,7 +66,7 @@ def fetch_chunk(symbol: str, interval: str, p1_sec: int, p2_sec: int) -> list[tu
         url = f"{base}/{enc}?{params}"
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with net.urlopen(req, timeout=30) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
             break
         except urllib.error.HTTPError as exc:

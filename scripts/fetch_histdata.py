@@ -25,6 +25,7 @@ from common import (  # noqa: E402
     QualityTracker,
     emit,
 )
+import net  # noqa: E402
 
 BASE_URL = "https://www.histdata.com"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
@@ -45,7 +46,7 @@ TF_MINUTES = {
 
 def http_get_text(url: str, timeout: int = 25) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with net.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
 
@@ -158,7 +159,7 @@ def download_archive_zip(page_url: str, symbol: str, year: int, month: int | Non
             "Content-Type": "application/x-www-form-urlencoded",
         },
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with net.urlopen(req, timeout=120) as resp:
         blob = resp.read()
     return zipfile.ZipFile(io.BytesIO(blob))
 

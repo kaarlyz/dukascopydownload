@@ -27,6 +27,7 @@ from common import (  # noqa: E402
     format_num,
     format_ts_ms,
 )
+import net  # noqa: E402
 
 ARCHIVE_BASE = "https://data.binance.vision/data/spot/monthly/klines"
 AGGTRADES_DAILY_BASE = "https://data.binance.vision/data/spot/daily/aggTrades"
@@ -131,7 +132,7 @@ def http_get_bytes(url: str, timeout: int = 60, retries: int = 3) -> bytes:
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with net.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as exc:
             if exc.code == 404:

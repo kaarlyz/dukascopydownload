@@ -2,6 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { getHistoricalRates } from 'dukascopy-node';
+import {
+  bootstrapNodeNetwork,
+  enableDohForHost,
+  extractFailedHostname,
+  getDohMode,
+  hasActiveProxy,
+  isDnsOrTlsBlockError,
+  isHostPinned,
+} from './doh_hook.mjs';
 
 function parseArgs(argv) {
   const args = {};
@@ -28,10 +37,34 @@ function formatErrorMessage(err) {
     const host = cause.host || 'dukascopy.com';
     const alt = (cause.cert?.subjectaltname || '').replaceAll('DNS:', '').trim();
     const detail = alt || cause.reason || cause.code;
-    return `TLS blocked for ${host} (${detail}) - Dukascopy may be ISP-blocked`;
+    const dohNote = isHostPinned(host) || getDohMode() === 'on' ? ' even via Cloudflare DoH' : '';
+    return `TLS blocked for ${host}${dohNote} (${detail}) - Dukascopy may be ISP-blocked`;
   }
   const extra = [cause.code, cause.message].filter(Boolean).join(': ');
   return extra ? `${base} (${extra})` : base;
+}
+
+async function withDohRetry(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (getDohMode() === 'off' || hasActiveProxy() || !isDnsOrTlsBlockError(err)) {
+      throw err;
+    }
+    const host = extractFailedHostname(err, 'jetta.dukascopy.com');
+    if (!host || isHostPinned(host)) {
+      throw err;
+    }
+    const ok = await enableDohForHost(host);
+    if (!ok) {
+      throw err;
+    }
+    emit({
+      type: 'warning',
+      message: `DNS/TLS mismatch for ${host}; retrying via Cloudflare DoH...`,
+    });
+    return await fn();
+  }
 }
 
 const STEP_MS = {
@@ -180,6 +213,7 @@ function writeAsync(stream, chunk) {
 }
 
 async function main() {
+  bootstrapNodeNetwork();
   const args = parseArgs(process.argv.slice(2));
   const instrument = args.instrument;
   const timeframe = args.timeframe || 'm1';
@@ -305,7 +339,7 @@ async function main() {
       let rowsAdded = 0;
 
       if (timeframe === 'tick') {
-        const rows = await getHistoricalRates(baseOpts);
+        const rows = await withDohRetry(() => getHistoricalRates(baseOpts));
         for (const [ts, askPrice, bidPrice, askVol, bidVol] of rows) {
           if (skipUntilMs !== null && ts <= skipUntilMs) continue;
           if (format === 'jsonl') {
@@ -323,8 +357,8 @@ async function main() {
           rowsAdded++;
         }
       } else if (priceType === 'both') {
-        const bidRows = await getHistoricalRates({ ...baseOpts, priceType: 'bid' });
-        const askRows = await getHistoricalRates({ ...baseOpts, priceType: 'ask' });
+        const bidRows = await withDohRetry(() => getHistoricalRates({ ...baseOpts, priceType: 'bid' }));
+        const askRows = await withDohRetry(() => getHistoricalRates({ ...baseOpts, priceType: 'ask' }));
         const merged = mergeBidAskCandles(bidRows, askRows);
         for (const { ts, bid, ask } of merged) {
           if (skipUntilMs !== null && ts <= skipUntilMs) continue;
@@ -351,7 +385,7 @@ async function main() {
           rowsAdded++;
         }
       } else {
-        const rows = await getHistoricalRates({ ...baseOpts, priceType });
+        const rows = await withDohRetry(() => getHistoricalRates({ ...baseOpts, priceType }));
         for (const [ts, o, h, l, c, v] of rows) {
           if (skipUntilMs !== null && ts <= skipUntilMs) continue;
           if (format === 'jsonl') {

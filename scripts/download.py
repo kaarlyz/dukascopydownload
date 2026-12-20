@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import ssl
 import subprocess
@@ -21,6 +22,7 @@ DATA_DIR = BASE_DIR / "data"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 from common import emit, has_parquet_support  # noqa: E402
+import net  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; dukascopydownload/1.0)"
 
@@ -29,35 +31,59 @@ HEALTH_ENDPOINTS: dict[str, str] = {
     "binance": "https://data-api.binance.vision/api/v3/ping",
     "binance_futures": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2026-11.zip.CHECKSUM",
     "yahoo": "https://query2.finance.yahoo.com/v8/finance/chart/SPY?interval=1d&range=1d",
-    "dukascopy": "https://datafeed.dukascopy.com/datafeed/EURUSD/2026/10/01/BID_candles_min_1.bi5",
+    "dukascopy": "https://jetta.dukascopy.com/v1/candles/day/EUR-USD/BID?from=1767225600000",
+}
+
+HEALTH_HEADERS: dict[str, dict[str, str]] = {
+    "dukascopy": {
+        "Accept": "application/json",
+        "Referer": "https://chart.dukascopy.com",
+        "Origin": "https://chart.dukascopy.com",
+    },
 }
 
 
 def probe_endpoint(source_id: str, url: str, timeout: int = 8) -> dict:
     started = time.time()
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        headers = {"User-Agent": UA, **HEALTH_HEADERS.get(source_id, {})}
+        req = urllib.request.Request(url, headers=headers)
+        with net.urlopen_with_meta(req, timeout=timeout)[0] as resp:
             status = getattr(resp, "status", 200)
             resp.read(16)
+        via_doh = net.is_host_using_doh(url)
         return {
             "source": source_id,
             "ok": 200 <= status < 400,
             "status": status,
+            "viaDoh": via_doh,
             "latencyMs": int((time.time() - started) * 1000),
-            "detail": "OK",
+            "detail": "OK (via Cloudflare DoH)" if via_doh else "OK",
+        }
+    except urllib.error.HTTPError as exc:
+        via_doh = net.is_host_using_doh(url)
+        suffix = " (via Cloudflare DoH)" if via_doh else ""
+        return {
+            "source": source_id,
+            "ok": False,
+            "status": exc.code,
+            "viaDoh": via_doh,
+            "latencyMs": int((time.time() - started) * 1000),
+            "detail": f"HTTP {exc.code}: {exc.reason}{suffix}",
         }
     except urllib.error.URLError as exc:
         reason = exc.reason
         msg = str(reason)
+        via_doh = net.is_host_using_doh(url)
         if isinstance(reason, ssl.SSLCertVerificationError) or "Hostname mismatch" in msg or "CERTIFICATE_VERIFY_FAILED" in msg:
-            detail = "TLS blocked / cert mismatch (likely ISP-blocked)"
+            detail = "TLS blocked / cert mismatch (even via DoH)" if via_doh else "TLS blocked / cert mismatch (likely ISP-blocked)"
         else:
             detail = msg
         return {
             "source": source_id,
             "ok": False,
             "status": None,
+            "viaDoh": via_doh,
             "latencyMs": int((time.time() - started) * 1000),
             "detail": detail,
         }
@@ -66,21 +92,26 @@ def probe_endpoint(source_id: str, url: str, timeout: int = 8) -> dict:
             "source": source_id,
             "ok": False,
             "status": None,
+            "viaDoh": net.is_host_using_doh(url),
             "latencyMs": int((time.time() - started) * 1000),
             "detail": str(exc),
         }
 
 
 def run_doctor(timeout: int = 8) -> dict:
-    with ThreadPoolExecutor(max_workers=len(HEALTH_ENDPOINTS)) as pool:
+    net.bootstrap_runtime()
+    with ThreadPoolExecutor(max_workers=len(HEALTH_ENDPOINTS) + 1) as pool:
+        doh_fut = pool.submit(net.probe_doh, min(timeout, 5))
         futs = [pool.submit(probe_endpoint, sid, url, timeout) for sid, url in HEALTH_ENDPOINTS.items()]
         checks = [fut.result() for fut in futs]
+        doh_info = doh_fut.result()
     order = list(HEALTH_ENDPOINTS.keys())
     checks.sort(key=lambda c: order.index(c["source"]))
 
     node_path = shutil.which("node")
     duka_installed = (BASE_DIR / "node_modules" / "dukascopy-node").exists()
     parquet_backend = has_parquet_support()
+    proxy_url = net.get_proxy_url()
     try:
         import curses  # noqa: F401
         curses_ok = True
@@ -89,10 +120,16 @@ def run_doctor(timeout: int = 8) -> dict:
 
     return {
         "python": sys.version.split()[0],
+        "venv": sys.prefix != sys.base_prefix,
         "curses": curses_ok,
         "parquet": parquet_backend,
         "node": node_path,
         "dukascopyNodeInstalled": duka_installed,
+        "doh": doh_info,
+        "proxy": net.redact_proxy_url(proxy_url),
+        "socksWarning": net.is_socks_proxy(proxy_url) and not net.has_socks_support(),
+        "warpCli": bool(shutil.which("warp-cli")),
+        "cloudflared": bool(shutil.which("cloudflared")),
         "sources": checks,
     }
 
@@ -199,11 +236,25 @@ def build_command(source_id: str, symbol: str, args: argparse.Namespace) -> list
 
 
 def print_doctor_report(report: dict) -> None:
-    print(f"Python  : {report['python']}")
+    venv_tag = "venv" if report.get("venv") else "system"
+    print(f"Python  : {report['python']} ({venv_tag})")
     print(f"curses  : {'OK' if report['curses'] else 'MISSING (Windows: pip install windows-curses)'}")
     print(f"parquet : {report['parquet'] or 'NOT installed (optional: pip install pyarrow)'}")
     print(f"node    : {report['node'] or 'NOT installed (optional, Dukascopy only)'}")
     print(f"duka-npm: {'OK' if report['dukascopyNodeInstalled'] else 'NOT installed (run npm install for Dukascopy)'}")
+    doh = report.get("doh")
+    if doh:
+        doh_st = "OK" if doh["ok"] else doh["detail"]
+        ep = f" {doh['endpoint']} ({doh['latencyMs']} ms)" if doh.get("endpoint") else ""
+        print(f"CF DoH  : mode={doh['mode']} | {doh_st}{ep}")
+    if report.get("proxy"):
+        warn = " [WARN: install PySocks for Python socks proxy]" if report.get("socksWarning") else ""
+        print(f"proxy   : {report['proxy']}{warn}")
+    else:
+        print("proxy   : none")
+    warp_st = "installed" if report.get("warpCli") else "not installed"
+    cfd_st = "installed" if report.get("cloudflared") else "not installed"
+    print(f"CF tools: warp-cli={warp_st} | cloudflared={cfd_st}")
     print()
     print(f"{'SOURCE':<18} {'STATUS':<8} {'LATENCY':<9} DETAIL")
     print("-" * 78)
@@ -213,9 +264,21 @@ def print_doctor_report(report: dict) -> None:
 
 
 def main() -> None:
+    net.load_local_env()
     parser = argparse.ArgumentParser(description="Unified market data CLI with --doctor and --source auto fallback")
     parser.add_argument("--doctor", action="store_true", help="Check runtime dependencies and live source reachability")
     parser.add_argument("--json", action="store_true", help="Emit JSON output for --doctor")
+    parser.add_argument(
+        "--doh",
+        choices=["auto", "on", "off"],
+        default=None,
+        help="Cloudflare DoH mode strictly for this process (default: DUKA_DOH env or on)",
+    )
+    parser.add_argument(
+        "--proxy",
+        default=None,
+        help="Optional proxy URL strictly for this process (e.g. http://127.0.0.1:40000)",
+    )
     parser.add_argument(
         "--source",
         default="auto",
@@ -231,6 +294,14 @@ def main() -> None:
     parser.add_argument("--output")
     parser.add_argument("--append", action="store_true", help="Resume incrementally after last timestamp in output")
     args = parser.parse_args()
+
+    if args.doh is not None:
+        os.environ["DUKA_DOH"] = args.doh
+    if args.proxy is not None:
+        net.apply_proxy_env(args.proxy)
+    else:
+        net.apply_proxy_env()
+    net.bootstrap_runtime()
 
     if args.doctor:
         report = run_doctor()
@@ -248,6 +319,7 @@ def main() -> None:
     else:
         candidates = [(args.source, args.instrument)]
 
+    child_env = net.build_subprocess_env(doh_mode=args.doh, proxy_url=args.proxy)
     errors: list[str] = []
     for src_id, sym in candidates:
         if args.source == "auto":
@@ -275,7 +347,7 @@ def main() -> None:
         if args.source == "auto":
             emit({"type": "route", "source": src_id, "instrument": sym})
 
-        proc = subprocess.run(cmd)
+        proc = subprocess.run(cmd, env=child_env)
         if proc.returncode == 0:
             return
         errors.append(f"{src_id} ({sym}): exited with code {proc.returncode}")

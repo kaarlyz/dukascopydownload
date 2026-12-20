@@ -30,6 +30,7 @@ except ImportError as exc:  # pragma: no cover - platform guard
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 from common import has_parquet_support  # noqa: E402
+import net  # noqa: E402
 
 HISTDATA_CATALOG_PATH = BASE_DIR / "data" / "histdata_instruments.json"
 BINANCE_CATALOG_PATH = BASE_DIR / "data" / "binance_instruments.json"
@@ -71,6 +72,7 @@ PRESETS = ["Max", "Last 5Y", "Last 1Y", "Last 30D", "YTD", "Custom"]
 TIMEZONES = [("utc", "UTC"), ("wib", "WIB (UTC+7)"), ("unix", "Unix ms")]
 FORMATS = ["csv", "csv.gz", "jsonl", "parquet"]
 WRITE_MODES = ["overwrite", "append"]
+DOH_MODES = ["auto", "on", "off"]
 
 
 def format_bytes(num_bytes: int) -> str:
@@ -153,6 +155,7 @@ class DownloadConfig:
     tz_idx: int = 1  # WIB default
     format_idx: int = 0  # csv
     write_mode_idx: int = 0  # overwrite | append
+    doh_idx: int = field(default_factory=lambda: DOH_MODES.index(net.get_doh_mode()))
     output_dir: str = field(default_factory=lambda: str(Path.home() / "Downloads" / "market_data"))
 
     @property
@@ -218,9 +221,10 @@ class DownloadConfig:
 class DownloadJob:
     """Manages the downloader subprocess and streams JSON progress events."""
 
-    def __init__(self, cmd: list[str], output_path: Path) -> None:
+    def __init__(self, cmd: list[str], output_path: Path, env: dict[str, str] | None = None) -> None:
         self.cmd = cmd
         self.output_path = output_path
+        self.env = env
         self.lock = threading.Lock()
         self.status = "starting"  # starting | running | done | error | cancelled
         self.chunk = 0
@@ -260,6 +264,7 @@ class DownloadJob:
                 stderr=subprocess.PIPE,
                 text=True,
                 bufsize=1,
+                env=self.env,
             )
             with self.lock:
                 self.proc = proc
@@ -636,6 +641,7 @@ class MarketTUI:
             ("tz", "Output TZ", f"< {TIMEZONES[self.config.tz_idx][1]} >"),
             ("format", "File Format", f"< {FORMATS[self.config.format_idx]} >"),
             ("write_mode", "Write Mode", f"< {WRITE_MODES[self.config.write_mode_idx]} >"),
+            ("doh", "CF DoH Mode", f"< {DOH_MODES[self.config.doh_idx]} >"),
             ("output_dir", "Output Dir", f"{self.config.output_dir}"),
             ("start", "Action", "[ START DOWNLOAD ]"),
         ]
@@ -810,12 +816,21 @@ class MarketTUI:
         elif "error" in report:
             self._safe_add(my + 2, mx + 2, f"Error: {report['error']}"[: mw - 4], curses.color_pair(6))
         else:
+            venv_tag = "venv" if report.get("venv") else "sys"
             env_line = (
-                f"Python {report['python']} | parquet={report['parquet'] or 'missing'} | "
-                f"node={'ok' if report['node'] else 'missing'} | duka-npm={'ok' if report['dukascopyNodeInstalled'] else 'missing'}"
+                f"Py {report['python']}({venv_tag}) | pq={report['parquet'] or 'no'} | "
+                f"node={'ok' if report['node'] else 'no'} | duka={'ok' if report['dukascopyNodeInstalled'] else 'no'}"
             )
             self._safe_add(my + 2, mx + 2, env_line[: mw - 4], curses.color_pair(1))
             row = my + 4
+            doh = report.get("doh")
+            if doh:
+                doh_st = "ok" if doh.get("ok") else doh.get("mode", "off")
+                proxy_st = "set" if report.get("proxy") else "none"
+                warp_st = "ok" if report.get("warpCli") else "no"
+                net_line = f"CF DoH: {doh.get('mode', '?')}({doh_st}) | proxy={proxy_st} | warp={warp_st}"
+                self._safe_add(my + 3, mx + 2, net_line[: mw - 4], curses.color_pair(3))
+                row = my + 5
             for src in report.get("sources", []):
                 if row >= my + mh - 3:
                     break
@@ -893,7 +908,8 @@ class MarketTUI:
                 self.config.price_type,
                 *common_args,
             ]
-        self.job = DownloadJob(cmd, output_path)
+        child_env = net.build_subprocess_env(doh_mode=DOH_MODES[self.config.doh_idx])
+        self.job = DownloadJob(cmd, output_path, env=child_env)
         self.job.start()
 
     def _cycle_option(self, direction: int) -> None:
@@ -924,13 +940,16 @@ class MarketTUI:
             self.config.format_idx = (self.config.format_idx + direction) % len(FORMATS)
         elif key == "write_mode":
             self.config.write_mode_idx = (self.config.write_mode_idx + direction) % len(WRITE_MODES)
+        elif key == "doh":
+            self.config.doh_idx = (self.config.doh_idx + direction) % len(DOH_MODES)
+            os.environ["DUKA_DOH"] = DOH_MODES[self.config.doh_idx]
 
     def _activate_right_row(self) -> None:
         inst = self.current_instrument()
         rows = self._config_rows(inst)
         key = rows[self.right_cursor][0]
 
-        if key in ("source", "timeframe", "price_type", "preset", "tz", "format", "write_mode"):
+        if key in ("source", "timeframe", "price_type", "preset", "tz", "format", "write_mode", "doh"):
             self._cycle_option(1)
         elif key == "date_from":
             val = self._prompt_text("From Date (YYYY-MM-DD)", self.config.date_from)
@@ -1174,6 +1193,7 @@ def load_catalogs() -> dict[str, list[dict[str, Any]]]:
 
 def main() -> None:
     os.environ.setdefault("ESCDELAY", "25")
+    net.bootstrap_runtime()
     catalogs = load_catalogs()
     curses.wrapper(lambda stdscr: MarketTUI(stdscr, catalogs).run())
 

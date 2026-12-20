@@ -21,6 +21,8 @@ import common  # noqa: E402
 import download  # noqa: E402
 import fetch_binance  # noqa: E402
 import fetch_binance_futures  # noqa: E402
+import net  # noqa: E402
+import run as launcher  # noqa: E402
 import tui  # noqa: E402
 
 
@@ -219,6 +221,141 @@ class TestCommonAndFetchHelpers(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "pip install pyarrow"):
                 common.require_parquet_backend()
 
+    def test_net_local_env_and_proxy_redaction(self) -> None:
+        import os
+
+        with tempfile.TemporaryDirectory() as td:
+            env_file = Path(td) / ".env"
+            env_file.write_text(
+                "# comment\nDUKA_TEST_A=\"hello\"\nexport DUKA_TEST_B='world'\nDUKA_TEST_EXISTING=from_file\n",
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {"DUKA_TEST_EXISTING": "from_shell"}, clear=False):
+                os.environ.pop("DUKA_TEST_A", None)
+                os.environ.pop("DUKA_TEST_B", None)
+                loaded = net.load_local_env(Path(td))
+                self.assertIn("DUKA_TEST_A", loaded)
+                self.assertIn("DUKA_TEST_B", loaded)
+                self.assertEqual(os.environ["DUKA_TEST_A"], "hello")
+                self.assertEqual(os.environ["DUKA_TEST_B"], "world")
+                self.assertEqual(os.environ["DUKA_TEST_EXISTING"], "from_shell")
+                os.environ.pop("DUKA_TEST_A", None)
+                os.environ.pop("DUKA_TEST_B", None)
+
+        self.assertEqual(
+            net.redact_proxy_url("http://alice:secret@127.0.0.1:40000"),
+            "http://***:***@127.0.0.1:40000",
+        )
+        self.assertEqual(net.redact_proxy_url("http://127.0.0.1:40000"), "http://127.0.0.1:40000")
+
+    def test_net_doh_fallback_and_bypass_guards(self) -> None:
+        import os
+        import ssl
+        import urllib.error
+
+        self.assertTrue(net._is_bypass_host("1.1.1.1"))
+        self.assertTrue(net._is_bypass_host("localhost"))
+        self.assertTrue(net._is_bypass_host("cloudflare-dns.com"))
+        self.assertFalse(net._is_bypass_host("datafeed.dukascopy.com"))
+
+        http_403 = urllib.error.HTTPError("https://example.com", 403, "Forbidden", {}, None)
+        self.assertFalse(net.is_dns_or_tls_block_error(http_403))
+
+        tls_err = urllib.error.URLError(
+            ssl.SSLCertVerificationError("Hostname mismatch, certificate is not valid for 'jetta.dukascopy.com'")
+        )
+        self.assertTrue(net.is_dns_or_tls_block_error(tls_err))
+        self.assertEqual(net.extract_failed_hostname(tls_err, "https://other.example/x"), "jetta.dukascopy.com")
+
+        fake_resp = mock.MagicMock()
+        with (
+            mock.patch.dict(os.environ, {"DUKA_DOH": "auto"}, clear=False),
+            mock.patch.object(net, "_PINNED_HOSTS", set()),
+            mock.patch.object(net, "_has_active_proxy_for_url", return_value=False),
+            mock.patch.object(net, "bootstrap_runtime"),
+            mock.patch.object(net, "enable_doh_for_host", return_value=True) as mock_pin,
+            mock.patch.object(net.urllib.request, "urlopen", side_effect=[tls_err, fake_resp]) as mock_open,
+        ):
+            resp, via_doh = net.urlopen_with_meta("https://jetta.dukascopy.com/v1/candles/day/EUR-USD/BID/2024")
+            self.assertIs(resp, fake_resp)
+            self.assertTrue(via_doh)
+            self.assertEqual(mock_open.call_count, 2)
+            mock_pin.assert_called_once_with("jetta.dukascopy.com")
+
+    def test_probe_endpoint_distinguishes_http_error(self) -> None:
+        import urllib.error
+
+        http_403 = urllib.error.HTTPError(
+            "https://jetta.dukascopy.com/v1/candles/day/EUR-USD/BID/2024",
+            403,
+            "Forbidden",
+            {},
+            None,
+        )
+        with (
+            mock.patch.object(net, "urlopen_with_meta", side_effect=http_403),
+            mock.patch.object(net, "is_host_using_doh", return_value=True),
+        ):
+            res = download.probe_endpoint("dukascopy", "https://jetta.dukascopy.com/v1/candles/day/EUR-USD/BID/2024")
+        http_403.close()
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["status"], 403)
+        self.assertTrue(res["viaDoh"])
+        self.assertIn("HTTP 403", res["detail"])
+        self.assertIn("Cloudflare DoH", res["detail"])
+
+    def test_default_doh_on_and_circuit_breaker(self) -> None:
+        import os
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(net.get_doh_mode(), "on")
+
+        with (
+            mock.patch.object(net, "_DNS_CACHE", {}),
+            mock.patch.object(net, "_DOH_COOLDOWN_UNTIL", 0.0),
+            mock.patch.object(net, "_has_active_proxy_for_url", return_value=False),
+            mock.patch.object(net.urllib.request, "build_opener") as mock_builder,
+        ):
+            mock_builder.return_value.open.side_effect = OSError("network down")
+            self.assertEqual(net.resolve_doh("example.com", "A"), [])
+            first_calls = mock_builder.return_value.open.call_count
+            self.assertGreater(first_calls, 0)
+            # Second call within cooldown returns [] immediately without hitting network.
+            self.assertEqual(net.resolve_doh("example.com", "A"), [])
+            self.assertEqual(mock_builder.return_value.open.call_count, first_calls)
+
+    def test_cross_os_launcher_paths(self) -> None:
+        self.assertEqual(
+            launcher.venv_python_path(Path("/proj/.venv"), is_windows=False),
+            Path("/proj/.venv/bin/python"),
+        )
+        self.assertEqual(
+            launcher.venv_python_path(Path("/proj/.venv"), is_windows=True),
+            Path("/proj/.venv/Scripts/python.exe"),
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "package.json").write_text(
+                json.dumps({"dependencies": {"dukascopy-node": "^1.52.0"}}),
+                encoding="utf-8",
+            )
+            self.assertTrue(launcher.dukascopy_needs_npm_install(root))
+            pkg_dir = root / "node_modules" / "dukascopy-node"
+            pkg_dir.mkdir(parents=True)
+            (pkg_dir / "package.json").write_text(json.dumps({"version": "1.51.1"}), encoding="utf-8")
+            self.assertTrue(launcher.dukascopy_needs_npm_install(root))
+            (pkg_dir / "package.json").write_text(json.dumps({"version": "1.52.0"}), encoding="utf-8")
+            self.assertFalse(launcher.dukascopy_needs_npm_install(root))
+
+    def test_build_subprocess_env_sets_node_proxy_flag(self) -> None:
+        import os
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            env = net.build_subprocess_env(doh_mode="on", proxy_url="http://127.0.0.1:40000")
+            self.assertEqual(env["DUKA_DOH"], "on")
+            self.assertEqual(env["HTTPS_PROXY"], "http://127.0.0.1:40000")
+            self.assertEqual(env["NODE_USE_ENV_PROXY"], "1")
+
 
 class TestHeadlessRender(unittest.TestCase):
     def test_min_width_tabs_hints_and_doctor_modal(self) -> None:
@@ -250,9 +387,13 @@ class TestHeadlessRender(unittest.TestCase):
             t.doctor_loading = False
             t.doctor_report = {
                 "python": "3.12.0",
+                "venv": True,
                 "parquet": None,
                 "node": "/usr/bin/node",
                 "dukascopyNodeInstalled": True,
+                "doh": {"mode": "auto", "ok": True, "endpoint": "https://1.1.1.1/dns-query", "latencyMs": 30},
+                "proxy": None,
+                "warpCli": False,
                 "sources": [
                     {"source": "histdata", "ok": True, "latencyMs": 120, "detail": "OK"},
                     {"source": "dukascopy", "ok": False, "latencyMs": 90, "detail": "TLS blocked"},
@@ -277,6 +418,7 @@ class TestHeadlessRender(unittest.TestCase):
             self.assertIn("Yahoo Finance", left_texts)
             all_texts = "\n".join(txt for _, _, txt in drawn)
             self.assertIn("Source Health Check", all_texts)
+            self.assertIn("CF DoH:", all_texts)
             self.assertIn("TLS blocked", all_texts)
 
 

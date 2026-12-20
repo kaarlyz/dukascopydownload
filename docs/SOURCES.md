@@ -16,16 +16,21 @@ This project integrates **five** free historical market data providers behind a 
 | **Tick Data** | Yes (Bid/Ask) | Yes (`aggTrades` trade tape, no Bid/Ask) | — (`funding` 8h, `metrics` 5m) | — | Yes (Bid/Ask + volumes) |
 | **Timeframes** | `tick`, `m1`–`mn1` | `tick`, `s1`, `m1`–`mn1` | `m1`–`d1`, `funding`, `metrics` | `m1` (~7d), `m5`–`m30` (~59d), `h1` (~729d), `d1`, `mn1` | `tick`, `s1`, `m1`–`mn1` |
 | **Source Timezone** | Fixed **EST (UTC-5)** | **UTC** | **UTC** | **UTC** (chart API Unix sec) | **UTC** |
-| **Archive Format** | Yearly/monthly ZIP | Monthly ZIP + live API (`ms` pre-2025, `μs` 2025+) | Monthly/daily S3 ZIP (no `fapi` needed) | Chart JSON API | `.bi5` via `dukascopy-node` |
-| **Dependencies** | Python 3 stdlib | Python 3 stdlib | Python 3 stdlib | Python 3 stdlib | Node.js 18+ & `npm install` |
+| **Archive Format** | Yearly/monthly ZIP | Monthly ZIP + live API (`ms` pre-2025, `μs` 2025+) | Monthly/daily S3 ZIP (no `fapi` needed) | Chart JSON API | `jetta.dukascopy.com/v1` via `dukascopy-node` |
+| **Dependencies** | Python 3 stdlib | Python 3 stdlib | Python 3 stdlib | Python 3 stdlib | Node.js 18+ (`dukascopy-node >= 1.52.0`, auto-installed locally) |
 
 ---
 
-## ISP / Network Restrictions
+## ISP / Network Restrictions & Per-Project Cloudflare DoH
 
-- On some networks (for example Telkomsel in Indonesia), `*.dukascopy.com`, `fapi.binance.com`, and several crypto exchanges return TLS hostname-mismatch blocks (`ERR_TLS_CERT_ALTNAME_INVALID`).
-- Run `python3 scripts/download.py --doctor` (or press **`h`** in the TUI) to inspect live reachability and latency for all 5 sources on your current network.
-- `HistData`, `Binance Spot` (`data.binance.vision` / `data-api.binance.vision`), `Binance Futures` (`data.binance.vision/data/futures/um`), and `Yahoo Finance` all run with Python 3 stdlib alone and avoid blocked trading domains.
+- On some networks (for example Telkomsel in Indonesia), `*.dukascopy.com`, `fapi.binance.com`, and several crypto exchanges return TLS hostname-mismatch blocks (`ERR_TLS_CERT_ALTNAME_INVALID`) via ISP DNS redirects (e.g. `internetbaik.telkomsel.com`).
+- This repo includes a **process-scoped** Cloudflare DNS-over-HTTPS (DoH) helper (`scripts/net.py` for Python and `scripts/doh_hook.mjs` for Node) configured via local `.env` or CLI flags (`--doh on|auto|off`, `--proxy URL`). It **never** modifies system DNS and **never** disables TLS certificate verification.
+  - `DUKA_DOH=on` (default): resolves all non-local target hosts via Cloudflare DoH (`1.1.1.1/dns-query`, fallback `1.0.0.1` and `cloudflare-dns.com`) inside the downloader process from the first request, preventing ISP DNS redirects on Linux, macOS, and Windows. If all DoH endpoints are unreachable, a 60-second circuit breaker falls back to system DNS cleanly.
+  - `DUKA_DOH=auto`: uses direct DNS first and automatically retries a failing host via Cloudflare DoH only on DNS or TLS hostname/cert mismatch errors.
+  - `DUKA_DOH=off`: uses system DNS only.
+- **Important limit of DoH:** DoH fixes **DNS redirects/poisoning**, not origin-side HTTP `403`/`429`, WAF challenges, or ISP IP/SNI blocks. Note that Dukascopy also requires `dukascopy-node >= 1.52.0` (which uses the current `https://chart.dukascopy.com` `Referer`/`Origin` headers on `jetta.dukascopy.com`); older `1.51.x` releases hit HTTP `403`. If an origin or ISP still blocks traffic beyond DNS, use a full encrypted proxy/tunnel scoped via `DUKA_PROXY` (for example, your own official Cloudflare WARP local HTTP proxy) or use `HistData`, `Binance Spot`, `Binance Futures`, and `Yahoo Finance`.
+- Note: Python stdlib and Node.js 22.14+ / 24 (`NODE_USE_ENV_PROXY=1`, automatically set by `run.py`, `download.py`, and `tui.py` when a proxy is configured) natively support `http://` / `https://` proxies. `socks5://` is not wired into Python `urllib` yet (use an HTTP proxy endpoint instead).
+- Run `./run.sh --doctor` (Linux/macOS), `run.bat --doctor` / `.\run.ps1 --doctor` (Windows), or press **`h`** in the TUI to inspect venv status, Cloudflare DoH reachability, proxy/Cloudflare CLI availability, and live source status/latency.
 - `scripts/fetch.mjs` surfaces the underlying TLS error cause (e.g. host + certificate SAN) whenever Dukascopy is blocked.
 
 ---

@@ -45,7 +45,9 @@ All fetchers (`scripts/fetch_histdata.py`, `scripts/fetch_binance.py`, `scripts/
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--source` *(unified CLI)* | `auto` | `auto`, `histdata`, `binance`, `binance_futures`, `yahoo`, `dukascopy` |
-| `--doctor` *(unified CLI)* | `false` | Check runtime dependencies and live source reachability (supports `--json`) |
+| `--doctor` *(unified CLI)* | `false` | Check runtime dependencies, venv, Cloudflare DoH, proxy/WARP tools, and live source reachability (supports `--json`) |
+| `--doh` *(unified CLI)* | `on` | Process-scoped Cloudflare DoH mode (`on`, `auto`, `off`; overrides `DUKA_DOH`) |
+| `--proxy` *(unified CLI)* | *(none)* | Optional HTTP/HTTPS proxy URL strictly for this process (overrides `DUKA_PROXY`) |
 | `--instrument` | *(required)* | Symbol or alias (e.g. `XAUUSD`, `btcusd`, `BTCUSDT`, `BBCA.JK`, `^JKSE`) |
 | `--timeframe` | `m1` | Source-dependent (`tick`, `s1`, `m1`–`mn1`, `funding`, `metrics`) |
 | `--price-type` | `bid` | `bid`, `ask`, `both` (used by Dukascopy) |

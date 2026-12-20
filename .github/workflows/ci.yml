@@ -26,10 +26,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Syntax check Python and Node scripts
+      - name: Syntax check Python, Node, and shell scripts
         run: |
-          python3 -m py_compile tui.py scripts/*.py tests/*.py
-          node --check scripts/fetch.mjs scripts/export_catalog.mjs
+          python3 -m py_compile run.py tui.py scripts/*.py tests/*.py
+          node --check scripts/fetch.mjs scripts/export_catalog.mjs scripts/doh_hook.mjs
+          bash -n run.sh
 
       - name: Run smoke test suite
         run: python3 -m unittest -v tests/test_smoke.py

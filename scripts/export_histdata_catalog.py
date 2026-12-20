@@ -5,8 +5,12 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import net  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_PATH = BASE_DIR / "data" / "histdata_instruments.json"
@@ -51,7 +55,8 @@ def parse_since_date(since_text: str) -> str:
 
 def main() -> None:
     req = urllib.request.Request(INDEX_URL, headers={"User-Agent": "Mozilla/5.0"})
-    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="replace")
+    with net.urlopen(req, timeout=20) as resp:
+        html = resp.read().decode("utf-8", errors="replace")
     matches = re.findall(
         r'/download-free-forex-historical-data/\?/ascii/1-minute-bar-quotes/([A-Za-z0-9]+)"[^>]*><strong>([^<]+)</strong></a><br/>\(([^)]+)\)',
         html,

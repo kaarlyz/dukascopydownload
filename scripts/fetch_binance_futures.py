@@ -26,6 +26,7 @@ from common import (  # noqa: E402
     format_num,
     format_ts_ms,
 )
+import net  # noqa: E402
 
 UM_BASE = "https://data.binance.vision/data/futures/um"
 UA = "Mozilla/5.0 (compatible; dukascopydownload/1.0)"
@@ -72,7 +73,7 @@ def download_zip(url: str) -> zipfile.ZipFile | None:
     for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=90) as resp:
+            with net.urlopen(req, timeout=90) as resp:
                 return zipfile.ZipFile(io.BytesIO(resp.read()))
         except urllib.error.HTTPError as exc:
             if exc.code == 404:

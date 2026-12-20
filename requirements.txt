@@ -1,0 +1,6 @@
+# Installed automatically into ./.venv by run.py (via ./run.sh, run.bat, or run.ps1).
+# Linux and macOS remain zero-dependency (Python stdlib + system curses).
+windows-curses>=2.3.3; sys_platform == "win32"
+
+# Optional extras:
+#   pyarrow  -> Parquet output (--format parquet). Install via: ./run.sh --setup --with-parquet
