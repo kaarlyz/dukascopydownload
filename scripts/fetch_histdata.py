@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import calendar
 import datetime as dt
-import gzip
 import io
 import json
 import re
@@ -18,6 +17,14 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from typing import TextIO
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import (  # noqa: E402
+    TIMEFRAME_STEP_MS,
+    OutputTarget,
+    QualityTracker,
+    emit,
+)
 
 BASE_URL = "https://www.histdata.com"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
@@ -34,11 +41,6 @@ TF_MINUTES = {
     "h1": 60,
     "h4": 240,
 }
-
-
-def emit(obj: dict) -> None:
-    sys.stdout.write(json.dumps(obj) + "\n")
-    sys.stdout.flush()
 
 
 def http_get_text(url: str, timeout: int = 25) -> str:
@@ -218,12 +220,6 @@ def write_bar_record(out: TextIO, fmt: str, tz_mode: str, bar: list) -> None:
         out.write(f"{ts_out},{o},{h},{l},{c},{v}\n")
 
 
-def open_output(path: Path, fmt: str) -> TextIO:
-    if fmt == "csv.gz":
-        return gzip.open(path, "wt", encoding="utf-8", compresslevel=6)
-    return path.open("w", encoding="utf-8", buffering=1024 * 64)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download market data from HistData.com")
     parser.add_argument("--instrument", required=True)
@@ -231,8 +227,9 @@ def main() -> None:
     parser.add_argument("--from", dest="date_from", required=True)
     parser.add_argument("--to", dest="date_to", required=True)
     parser.add_argument("--timezone", default="utc", choices=["utc", "wib", "unix"])
-    parser.add_argument("--format", default="csv", choices=["csv", "csv.gz", "jsonl"])
+    parser.add_argument("--format", default="csv", choices=["csv", "csv.gz", "jsonl", "parquet"])
     parser.add_argument("--output", required=True)
+    parser.add_argument("--append", action="store_true", help="Resume after last timestamp in existing output file")
     parser.add_argument("--price-type", default="bid", help="Accepted for CLI parity (HistData bars are bid)")
     args = parser.parse_args()
 
@@ -253,9 +250,6 @@ def main() -> None:
         emit({"type": "error", "message": f"Invalid date range: {from_date} > {to_date}"})
         sys.exit(1)
 
-    from_utc = dt.datetime(from_date.year, from_date.month, from_date.day, 0, 0, 0, tzinfo=dt.timezone.utc)
-    to_utc = dt.datetime(to_date.year, to_date.month, to_date.day, 23, 59, 59, 999999, tzinfo=dt.timezone.utc)
-
     cancelled = False
 
     def handle_sig(_signum, _frame):
@@ -265,20 +259,40 @@ def main() -> None:
     signal.signal(signal.SIGINT, handle_sig)
     signal.signal(signal.SIGTERM, handle_sig)
 
+    target: OutputTarget | None = None
     try:
-        archives = fetch_archive_list(symbol, is_tick, from_date, to_date)
-        if not archives:
-            emit({"type": "error", "message": f"No HistData archives found for {symbol} in {from_date}..{to_date}"})
+        target = OutputTarget(output_path, fmt, tz_mode, append=args.append)
+        skip_until_ms = target.last_ts_ms
+        if skip_until_ms is not None:
+            last_dt = dt.datetime.fromtimestamp(skip_until_ms / 1000.0, tz=dt.timezone.utc).date()
+            from_date = max(from_date, last_dt)
+
+        if from_date > to_date:
+            if target.appending:
+                emit({"type": "warning", "message": "Output file is already up to date."})
+                emit({"type": "done", "totalRows": 0, "bytes": output_path.stat().st_size, "elapsedSec": 0.1, "output": str(output_path)})
+                return
+            emit({"type": "error", "message": f"Invalid date range: {from_date} > {to_date}"})
             sys.exit(1)
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        temp_path = Path(f"{output_path}.part")
+        from_utc = dt.datetime(from_date.year, from_date.month, from_date.day, 0, 0, 0, tzinfo=dt.timezone.utc)
+        to_utc = dt.datetime(to_date.year, to_date.month, to_date.day, 23, 59, 59, 999999, tzinfo=dt.timezone.utc)
+
+        archives = fetch_archive_list(symbol, is_tick, from_date, to_date)
+        if not archives:
+            if target.appending:
+                emit({"type": "warning", "message": "No newer HistData archives available."})
+                emit({"type": "done", "totalRows": 0, "bytes": output_path.stat().st_size, "elapsedSec": 0.1, "output": str(output_path)})
+                return
+            emit({"type": "error", "message": f"No HistData archives found for {symbol} in {from_date}..{to_date}"})
+            sys.exit(1)
 
         emit({
             "type": "start",
             "instrument": symbol.lower(),
             "timeframe": args.timeframe,
             "priceType": "tick" if is_tick else "bid",
+            "append": target.appending,
             "totalChunks": len(archives),
             "from": from_utc.isoformat(),
             "to": to_utc.isoformat(),
@@ -288,110 +302,120 @@ def main() -> None:
         started_at = time.time()
         total_rows = 0
         current_bar: list | None = None
+        header = "timestamp,bid_price,ask_price,volume\n" if is_tick else "timestamp,open,high,low,close,volume\n"
+        out = target.open(header)
+        quality = QualityTracker(None if is_tick else TIMEFRAME_STEP_MS.get(args.timeframe))
 
-        with open_output(temp_path, fmt) as out:
-            if fmt in ("csv", "csv.gz"):
-                if is_tick:
-                    out.write("timestamp,bid_price,ask_price,volume\n")
-                else:
-                    out.write("timestamp,open,high,low,close,volume\n")
+        for idx, (year, month, page_url, r_start, r_end) in enumerate(archives, start=1):
+            if cancelled:
+                raise RuntimeError("Download cancelled by user")
 
-            for idx, (year, month, page_url, r_start, r_end) in enumerate(archives, start=1):
-                if cancelled:
-                    raise RuntimeError("Download cancelled by user")
+            zf = download_archive_zip(page_url, symbol, year, month, is_tick)
+            csv_names = sorted(n for n in zf.namelist() if n.lower().endswith(".csv"))
+            rows_added = 0
 
-                zf = download_archive_zip(page_url, symbol, year, month, is_tick)
-                csv_names = sorted(n for n in zf.namelist() if n.lower().endswith(".csv"))
-                rows_added = 0
+            for csv_name in csv_names:
+                with zf.open(csv_name) as zf_stream:
+                    reader = io.TextIOWrapper(zf_stream, encoding="utf-8", errors="replace")
+                    if is_tick:
+                        for raw in reader:
+                            if cancelled:
+                                raise RuntimeError("Download cancelled by user")
+                            line = raw.strip()
+                            if not line:
+                                continue
+                            parts = line.split(",")
+                            if len(parts) < 4:
+                                continue
+                            utc_dt = est_str_to_utc(parts[0], True)
+                            if utc_dt < from_utc or utc_dt > to_utc:
+                                continue
+                            ts_ms = int(utc_dt.timestamp() * 1000)
+                            if skip_until_ms is not None and ts_ms <= skip_until_ms:
+                                continue
+                            ts_out = format_utc_dt(utc_dt, tz_mode, True)
+                            vol = float(parts[3])
+                            if fmt == "jsonl":
+                                out.write(json.dumps({
+                                    "timestamp": ts_out,
+                                    "bid_price": float(parts[1]),
+                                    "ask_price": float(parts[2]),
+                                    "volume": vol,
+                                }) + "\n")
+                            else:
+                                out.write(f"{ts_out},{parts[1]},{parts[2]},{parts[3]}\n")
+                            quality.record(ts_ms, vol)
+                            rows_added += 1
+                    else:
+                        for raw in reader:
+                            if cancelled:
+                                raise RuntimeError("Download cancelled by user")
+                            line = raw.strip()
+                            if not line:
+                                continue
+                            parts = line.split(";")
+                            if len(parts) < 6:
+                                continue
+                            utc_dt = est_str_to_utc(parts[0], False)
+                            if utc_dt < from_utc or utc_dt > to_utc:
+                                continue
+                            o = float(parts[1])
+                            h = float(parts[2])
+                            l = float(parts[3])
+                            c = float(parts[4])
+                            v = float(parts[5])
 
-                for csv_name in csv_names:
-                    with zf.open(csv_name) as zf_stream:
-                        reader = io.TextIOWrapper(zf_stream, encoding="utf-8", errors="replace")
-                        if is_tick:
-                            for raw in reader:
-                                if cancelled:
-                                    raise RuntimeError("Download cancelled by user")
-                                line = raw.strip()
-                                if not line:
+                            if args.timeframe == "m1":
+                                ts_ms = int(utc_dt.timestamp() * 1000)
+                                if skip_until_ms is not None and ts_ms <= skip_until_ms:
                                     continue
-                                parts = line.split(",")
-                                if len(parts) < 4:
-                                    continue
-                                utc_dt = est_str_to_utc(parts[0], True)
-                                if utc_dt < from_utc or utc_dt > to_utc:
-                                    continue
-                                ts_out = format_utc_dt(utc_dt, tz_mode, True)
-                                if fmt == "jsonl":
-                                    out.write(json.dumps({
-                                        "timestamp": ts_out,
-                                        "bid_price": float(parts[1]),
-                                        "ask_price": float(parts[2]),
-                                        "volume": float(parts[3]),
-                                    }) + "\n")
-                                else:
-                                    out.write(f"{ts_out},{parts[1]},{parts[2]},{parts[3]}\n")
+                                write_bar_record(out, fmt, tz_mode, [utc_dt, o, h, l, c, v])
+                                quality.record(ts_ms, v)
                                 rows_added += 1
-                        else:
-                            for raw in reader:
-                                if cancelled:
-                                    raise RuntimeError("Download cancelled by user")
-                                line = raw.strip()
-                                if not line:
-                                    continue
-                                parts = line.split(";")
-                                if len(parts) < 6:
-                                    continue
-                                utc_dt = est_str_to_utc(parts[0], False)
-                                if utc_dt < from_utc or utc_dt > to_utc:
-                                    continue
-                                o = float(parts[1])
-                                h = float(parts[2])
-                                l = float(parts[3])
-                                c = float(parts[4])
-                                v = float(parts[5])
-
-                                if args.timeframe == "m1":
-                                    write_bar_record(out, fmt, tz_mode, [utc_dt, o, h, l, c, v])
-                                    rows_added += 1
+                            else:
+                                b_dt = bucket_start_utc(utc_dt, args.timeframe, tz_mode)
+                                if current_bar is None:
+                                    current_bar = [b_dt, o, h, l, c, v]
+                                elif current_bar[0] == b_dt:
+                                    if h > current_bar[2]:
+                                        current_bar[2] = h
+                                    if l < current_bar[3]:
+                                        current_bar[3] = l
+                                    current_bar[4] = c
+                                    current_bar[5] += v
                                 else:
-                                    b_dt = bucket_start_utc(utc_dt, args.timeframe, tz_mode)
-                                    if current_bar is None:
-                                        current_bar = [b_dt, o, h, l, c, v]
-                                    elif current_bar[0] == b_dt:
-                                        if h > current_bar[2]:
-                                            current_bar[2] = h
-                                        if l < current_bar[3]:
-                                            current_bar[3] = l
-                                        current_bar[4] = c
-                                        current_bar[5] += v
-                                    else:
+                                    b_ms = int(current_bar[0].timestamp() * 1000)
+                                    if skip_until_ms is None or b_ms > skip_until_ms:
                                         write_bar_record(out, fmt, tz_mode, current_bar)
+                                        quality.record(b_ms, current_bar[5])
                                         rows_added += 1
-                                        current_bar = [b_dt, o, h, l, c, v]
+                                    current_bar = [b_dt, o, h, l, c, v]
 
-                total_rows += rows_added
-                out.flush()
-                file_bytes = temp_path.stat().st_size if temp_path.exists() else 0
-                elapsed = round(max(0.1, time.time() - started_at), 1)
-                emit({
-                    "type": "progress",
-                    "chunk": idx,
-                    "totalChunks": len(archives),
-                    "chunkFrom": r_start.isoformat(),
-                    "chunkTo": r_end.isoformat(),
-                    "rowsAdded": rows_added,
-                    "totalRows": total_rows,
-                    "bytes": file_bytes,
-                    "elapsedSec": elapsed,
-                })
+            total_rows += rows_added
+            out.flush()
+            elapsed = round(max(0.1, time.time() - started_at), 1)
+            emit({
+                "type": "progress",
+                "chunk": idx,
+                "totalChunks": len(archives),
+                "chunkFrom": r_start.isoformat(),
+                "chunkTo": r_end.isoformat(),
+                "rowsAdded": rows_added,
+                "totalRows": total_rows,
+                "bytes": target.current_bytes(),
+                "elapsedSec": elapsed,
+            })
 
-            if not is_tick and current_bar is not None:
+        if not is_tick and current_bar is not None:
+            b_ms = int(current_bar[0].timestamp() * 1000)
+            if skip_until_ms is None or b_ms > skip_until_ms:
                 write_bar_record(out, fmt, tz_mode, current_bar)
+                quality.record(b_ms, current_bar[5])
                 total_rows += 1
 
-        temp_path.replace(output_path)
-        final_bytes = output_path.stat().st_size
+        final_bytes = target.finalize()
         elapsed = round(max(0.1, time.time() - started_at), 1)
+        emit(quality.summary(tz_mode=tz_mode, with_ms=is_tick))
         emit({
             "type": "done",
             "totalRows": total_rows,
@@ -400,12 +424,8 @@ def main() -> None:
             "output": str(output_path),
         })
     except Exception as exc:
-        try:
-            temp_path = Path(f"{output_path}.part")
-            if temp_path.exists():
-                temp_path.unlink()
-        except OSError:
-            pass
+        if target is not None:
+            target.cleanup_on_error()
         emit({"type": "error", "message": str(exc)})
         sys.exit(1)
 

@@ -1,14 +1,14 @@
 # Backtest & Coding Workflow Guide
 
-This guide covers output file schemas, the JSON progress protocol, and examples for integrating the downloaders directly into Python backtesting scripts.
+This guide covers output file schemas, `--append` incremental updates, the JSON event protocol (including `quality` reports), unified `--source auto` routing, and `pandas`/`polars` integration examples.
 
 ---
 
 ## Output File Schemas
 
-### 1. Bar Data (`m1`, `m5`, `m15`, `m30`, `h1`, `h4`, `d1`, `mn1`, `s1`)
+### 1. Bar Data (`s1`, `m1`, `m5`, `m15`, `m30`, `h1`, `h4`, `d1`, `mn1`)
 
-**Single-side bars** (`HistData` or `Dukascopy` with `--price-type bid` / `ask`):
+**Single-side / Trade bars** (`HistData`, `Binance Spot`, `Binance Futures`, `Yahoo Finance`, or `Dukascopy` with `bid`/`ask`):
 ```csv
 timestamp,open,high,low,close,volume
 2026-11-02 07:00:00,3898.064,3901.615,3897.996,3901.605,0.0
@@ -21,70 +21,59 @@ timestamp,bid_open,bid_high,bid_low,bid_close,bid_volume,ask_open,ask_high,ask_l
 
 ### 2. Tick Data (`--timeframe tick`)
 
-**HistData:**
-```csv
-timestamp,bid_price,ask_price,volume
-2026-11-02 00:00:00.000,3898.064,3898.688,0.0
-```
+- **HistData:** `timestamp,bid_price,ask_price,volume`
+- **Dukascopy:** `timestamp,ask_price,bid_price,ask_volume,bid_volume`
+- **Binance Spot (`aggTrades`):** `timestamp,price,quantity,is_buyer_maker`
 
-**Dukascopy:**
-```csv
-timestamp,ask_price,bid_price,ask_volume,bid_volume
-```
+### 3. Binance USD-M Futures Datasets
 
-### 3. File Formats (`--format`)
+- **`--timeframe funding`:** `timestamp,funding_interval_hours,funding_rate`
+- **`--timeframe metrics`:** `timestamp,symbol,open_interest,open_interest_value,toptrader_ls_count_ratio,toptrader_ls_pos_ratio,global_ls_ratio,taker_ls_vol_ratio`
+
+### 4. File Formats (`--format`)
 - `csv` — Plain UTF-8 CSV with header row.
-- `csv.gz` — Gzip-compressed CSV (recommended for multi-year M1 or Tick archives).
-- `jsonl` — Newline-delimited JSON objects (one JSON record per line, stream-friendly).
+- `csv.gz` — Gzip-compressed CSV (recommended for multi-year M1/Tick datasets).
+- `jsonl` — Newline-delimited JSON objects.
+- `parquet` — Optional on Python fetchers when `pyarrow` or `polars` is installed (`pip install pyarrow`).
 
 ---
 
-## CLI Reference
+## Common CLI Flags
 
-### `scripts/fetch_histdata.py`
+All fetchers (`scripts/fetch_histdata.py`, `scripts/fetch_binance.py`, `scripts/fetch_binance_futures.py`, `scripts/fetch_yahoo.py`, `scripts/fetch.mjs`) and the unified CLI (`scripts/download.py`) share these flags:
 
-| Flag | Default | Options / Description |
+| Flag | Default | Description |
 | :--- | :--- | :--- |
-| `--instrument` | *(required)* | Symbol ID, e.g. `XAUUSD`, `NSXUSD`, `EURUSD` |
-| `--timeframe` | `m1` | `tick`, `m1`, `m5`, `m15`, `m30`, `h1`, `h4`, `d1`, `mn1` |
-| `--from` | *(required)* | Start date `YYYY-MM-DD` (inclusive, UTC) |
-| `--to` | *(required)* | End date `YYYY-MM-DD` (inclusive, UTC) |
+| `--source` *(unified CLI)* | `auto` | `auto`, `histdata`, `binance`, `binance_futures`, `yahoo`, `dukascopy` |
+| `--doctor` *(unified CLI)* | `false` | Check runtime dependencies and live source reachability (supports `--json`) |
+| `--instrument` | *(required)* | Symbol or alias (e.g. `XAUUSD`, `btcusd`, `BTCUSDT`, `BBCA.JK`, `^JKSE`) |
+| `--timeframe` | `m1` | Source-dependent (`tick`, `s1`, `m1`–`mn1`, `funding`, `metrics`) |
+| `--price-type` | `bid` | `bid`, `ask`, `both` (used by Dukascopy) |
+| `--from` / `--to` | *(required)* | Date range `YYYY-MM-DD` (UTC) |
 | `--timezone` | `utc` | `utc`, `wib`, `unix` |
-| `--format` | `csv` | `csv`, `csv.gz`, `jsonl` |
+| `--format` | `csv` | `csv`, `csv.gz`, `jsonl`, `parquet` (Python fetchers) |
+| `--append` | `false` | Resume strictly after the last timestamp in an existing output file |
 | `--output` | *(required)* | Output file path |
-
-### `scripts/fetch.mjs` (Dukascopy)
-
-| Flag | Default | Options / Description |
-| :--- | :--- | :--- |
-| `--instrument` | *(required)* | Dukascopy ID, e.g. `xauusd`, `usatechidxusd`, `btcusd` |
-| `--timeframe` | `m1` | `tick`, `s1`, `m1`, `m5`, `m15`, `m30`, `h1`, `h4`, `d1`, `mn1` |
-| `--price-type` | `bid` | `bid`, `ask`, `both` (ignored for `tick`) |
-| `--from` | *(required)* | Start date `YYYY-MM-DD` (UTC) |
-| `--to` | *(required)* | End date `YYYY-MM-DD` (UTC) |
-| `--timezone` | `utc` | `utc`, `wib`, `unix` |
-| `--format` | `csv` | `csv`, `csv.gz`, `jsonl` |
-| `--output` | *(required)* | Output file path |
-| `--batch-size` | `10` | Concurrent `.bi5` HTTP requests per batch |
-| `--pause-ms` | `250` | Pause in ms between batches |
 
 ---
 
-## Progress Event Protocol (stdout)
+## Progress & Quality Event Protocol (stdout)
 
-Both `fetch_histdata.py` and `fetch.mjs` write one JSON object per line to `stdout` and write data atomically to `<output>.part` before renaming to `<output>` upon completion:
+Fetchers emit newline-delimited JSON events to `stdout`:
 
 ```json
-{"type": "start", "instrument": "xauusd", "timeframe": "m1", "totalChunks": 12, "output": "..."}
-{"type": "progress", "chunk": 1, "totalChunks": 12, "chunkFrom": "2026-01-01", "chunkTo": "2026-01-31", "rowsAdded": 29140, "totalRows": 29140, "bytes": 1742000, "elapsedSec": 2.4}
-{"type": "done", "totalRows": 325100, "bytes": 19504100, "elapsedSec": 28.1, "output": "..."}
+{"type": "warning", "message": "Binance tick mode uses daily aggTrades..."}
+{"type": "start", "instrument": "btcusdt", "timeframe": "h1", "append": false, "totalChunks": 2, "output": "..."}
+{"type": "progress", "chunk": 1, "totalChunks": 2, "chunkFrom": "2024-12-31", "chunkTo": "2024-12-31", "rowsAdded": 24, "totalRows": 24, "bytes": 1578, "elapsedSec": 0.5}
+{"type": "quality", "rows": 48, "firstTimestamp": "2024-12-31 00:00:00", "lastTimestamp": "2025-01-01 23:00:00", "duplicates": 0, "outOfOrder": 0, "gaps": 0, "zeroVolume": 0, "expectedStepSec": 3600}
+{"type": "done", "totalRows": 48, "bytes": 3116, "elapsedSec": 1.0, "output": "..."}
 ```
+
+When using `--source auto`, `scripts/download.py` also emits `{"type": "route", "source": "...", "instrument": "..."}` once it selects a reachable provider.
 
 ---
 
 ## Python Backtest Integration Examples
-
-### Triggering a Download from Python
 
 ```python
 import json
@@ -93,42 +82,35 @@ import sys
 
 cmd = [
     sys.executable,
-    "/home/vallencia/project/dukascopy-tui/scripts/fetch_histdata.py",
-    "--instrument", "XAUUSD",
-    "--timeframe", "m1",
-    "--from", "2020-01-01",
-    "--to", "2026-11-30",
+    "scripts/download.py",
+    "--source", "auto",
+    "--instrument", "btcusd",
+    "--timeframe", "h1",
+    "--from", "2024-01-01",
+    "--to", "2026-12-20",
     "--timezone", "utc",
     "--format", "csv.gz",
-    "--output", "data/xauusd_m1_2020_2026.csv.gz",
+    "--append",
+    "--output", "data/btcusd_h1.csv.gz",
 ]
 
 with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as proc:
     for line in proc.stdout:
         event = json.loads(line)
-        if event["type"] == "progress":
-            print(f"Chunk {event['chunk']}/{event['totalChunks']} -> {event['totalRows']:,} rows")
+        if event["type"] == "quality":
+            print("Quality:", event)
         elif event["type"] == "error":
             raise RuntimeError(event["message"])
 ```
 
-### Loading into Pandas / Polars
+### Loading into Pandas
 
 ```python
 import pandas as pd
 
 df = pd.read_csv(
-    "data/xauusd_m1_2020_2026.csv.gz",
+    "data/btcusd_h1.csv.gz",
     parse_dates=["timestamp"],
     index_col="timestamp",
 )
-
-# Example: resample M1 to H1 in Pandas
-h1 = df.resample("1h").agg({
-    "open": "first",
-    "high": "max",
-    "low": "min",
-    "close": "last",
-    "volume": "sum",
-}).dropna()
 ```

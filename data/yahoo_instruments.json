@@ -1,0 +1,1032 @@
+{
+  "generatedAt": "2026-12-20T18:29:10.959367Z",
+  "count": 57,
+  "instruments": [
+    {
+      "id": "^dji",
+      "yahooSymbol": "^DJI",
+      "name": "DJI / ^DJI",
+      "code": "DJI",
+      "description": "Dow Jones Industrial Average",
+      "category": "Indices",
+      "aliases": "us30 dow dj30 dji",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1992-01-02T00:00:00.000Z",
+        "mn1": "1992-01-02T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^ftse",
+      "yahooSymbol": "^FTSE",
+      "name": "FTSE / ^FTSE",
+      "code": "FTSE",
+      "description": "UK FTSE 100 Index",
+      "category": "Indices",
+      "aliases": "ftse ftse100 uk100",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1984-01-03T00:00:00.000Z",
+        "mn1": "1984-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^gdaxi",
+      "yahooSymbol": "^GDAXI",
+      "name": "DAX / ^GDAXI",
+      "code": "GDAXI",
+      "description": "Germany DAX Index",
+      "category": "Indices",
+      "aliases": "dax dax40 ger40 ger30",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1987-12-30T00:00:00.000Z",
+        "mn1": "1987-12-30T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^gspc",
+      "yahooSymbol": "^GSPC",
+      "name": "SPX / ^GSPC",
+      "code": "GSPC",
+      "description": "S&P 500 Index",
+      "category": "Indices",
+      "aliases": "spx spx500 sp500 us500",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1950-01-03T00:00:00.000Z",
+        "mn1": "1950-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^hsi",
+      "yahooSymbol": "^HSI",
+      "name": "HSI / ^HSI",
+      "code": "HSI",
+      "description": "Hang Seng Index",
+      "category": "Indices",
+      "aliases": "hsi hk50 hong kong",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1986-12-31T00:00:00.000Z",
+        "mn1": "1986-12-31T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^ixic",
+      "yahooSymbol": "^IXIC",
+      "name": "IXIC / ^IXIC",
+      "code": "IXIC",
+      "description": "NASDAQ Composite Index",
+      "category": "Indices",
+      "aliases": "nasdaq ixic composite",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1971-02-05T00:00:00.000Z",
+        "mn1": "1971-02-05T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^jkse",
+      "yahooSymbol": "^JKSE",
+      "name": "IHSG / ^JKSE",
+      "code": "JKSE",
+      "description": "IDX Composite Index (Indonesia)",
+      "category": "Indices",
+      "aliases": "ihsg jkse idx indonesia composite",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1990-04-06T00:00:00.000Z",
+        "mn1": "1990-04-06T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^n225",
+      "yahooSymbol": "^N225",
+      "name": "N225 / ^N225",
+      "code": "N225",
+      "description": "Nikkei 225 Index",
+      "category": "Indices",
+      "aliases": "nikkei jp225 nk225 japan",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1965-01-05T00:00:00.000Z",
+        "mn1": "1965-01-05T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^ndx",
+      "yahooSymbol": "^NDX",
+      "name": "NDX / ^NDX",
+      "code": "NDX",
+      "description": "NASDAQ 100 Index",
+      "category": "Indices",
+      "aliases": "nas100 nasdaq nasdaq100 ndx ustec",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1985-10-01T00:00:00.000Z",
+        "mn1": "1985-10-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "^vix",
+      "yahooSymbol": "^VIX",
+      "name": "VIX / ^VIX",
+      "code": "VIX",
+      "description": "CBOE Volatility Index",
+      "category": "Indices",
+      "aliases": "vix volatility fear",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1990-01-02T00:00:00.000Z",
+        "mn1": "1990-01-02T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "aapl",
+      "yahooSymbol": "AAPL",
+      "name": "AAPL",
+      "code": "AAPL",
+      "description": "Apple Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "aapl apple",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1980-12-12T00:00:00.000Z",
+        "mn1": "1980-12-12T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "adro.jk",
+      "yahooSymbol": "ADRO.JK",
+      "name": "ADRO.JK",
+      "code": "ADRO.JK",
+      "description": "Alamtri Resources Indonesia",
+      "category": "Stocks/ETFs",
+      "aliases": "adro adaro coal indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2008-07-16T00:00:00.000Z",
+        "mn1": "2008-07-16T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "amd",
+      "yahooSymbol": "AMD",
+      "name": "AMD",
+      "code": "AMD",
+      "description": "Advanced Micro Devices Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "amd",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1980-03-17T00:00:00.000Z",
+        "mn1": "1980-03-17T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "ammn.jk",
+      "yahooSymbol": "AMMN.JK",
+      "name": "AMMN.JK",
+      "code": "AMMN.JK",
+      "description": "Amman Mineral Internasional",
+      "category": "Stocks/ETFs",
+      "aliases": "ammn amman indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2023-07-07T00:00:00.000Z",
+        "mn1": "2023-07-07T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "amzn",
+      "yahooSymbol": "AMZN",
+      "name": "AMZN",
+      "code": "AMZN",
+      "description": "Amazon.com Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "amzn amazon",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1997-05-15T00:00:00.000Z",
+        "mn1": "1997-05-15T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "antm.jk",
+      "yahooSymbol": "ANTM.JK",
+      "name": "ANTM.JK",
+      "code": "ANTM.JK",
+      "description": "Aneka Tambang Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "antm antam gold indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-01-03T00:00:00.000Z",
+        "mn1": "2000-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "asii.jk",
+      "yahooSymbol": "ASII.JK",
+      "name": "ASII.JK",
+      "code": "ASII.JK",
+      "description": "Astra International Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "asii astra indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-01-03T00:00:00.000Z",
+        "mn1": "2000-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "bbca.jk",
+      "yahooSymbol": "BBCA.JK",
+      "name": "BBCA.JK",
+      "code": "BBCA.JK",
+      "description": "Bank Central Asia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "bbca bca indonesia idx bank",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2004-06-08T00:00:00.000Z",
+        "mn1": "2004-06-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "bbni.jk",
+      "yahooSymbol": "BBNI.JK",
+      "name": "BBNI.JK",
+      "code": "BBNI.JK",
+      "description": "Bank Negara Indonesia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "bbni bni indonesia idx bank",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-10-08T00:00:00.000Z",
+        "mn1": "2003-10-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "bbri.jk",
+      "yahooSymbol": "BBRI.JK",
+      "name": "BBRI.JK",
+      "code": "BBRI.JK",
+      "description": "Bank Rakyat Indonesia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "bbri bri indonesia idx bank",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-11-10T00:00:00.000Z",
+        "mn1": "2003-11-10T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "bmri.jk",
+      "yahooSymbol": "BMRI.JK",
+      "name": "BMRI.JK",
+      "code": "BMRI.JK",
+      "description": "Bank Mandiri Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "bmri mandiri indonesia idx bank",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-07-14T00:00:00.000Z",
+        "mn1": "2003-07-14T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "bris.jk",
+      "yahooSymbol": "BRIS.JK",
+      "name": "BRIS.JK",
+      "code": "BRIS.JK",
+      "description": "Bank Syariah Indonesia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "bris bsi syariah indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2018-05-09T00:00:00.000Z",
+        "mn1": "2018-05-09T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "brk-b",
+      "yahooSymbol": "BRK-B",
+      "name": "BRK-B",
+      "code": "BRK-B",
+      "description": "Berkshire Hathaway Class B",
+      "category": "Stocks/ETFs",
+      "aliases": "brk berkshire buffett",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1996-05-09T00:00:00.000Z",
+        "mn1": "1996-05-09T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "btc-usd",
+      "yahooSymbol": "BTC-USD",
+      "name": "BTC/USD",
+      "code": "BTC-USD",
+      "description": "Bitcoin USD (Yahoo)",
+      "category": "Crypto",
+      "aliases": "btcusd bitcoin btc",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2014-09-17T00:00:00.000Z",
+        "mn1": "2014-09-17T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "cl=f",
+      "yahooSymbol": "CL=F",
+      "name": "CL=F",
+      "code": "CL-F",
+      "description": "Crude Oil WTI Futures",
+      "category": "Metals/Cmdty",
+      "aliases": "oil wti usoil crude",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-08-23T00:00:00.000Z",
+        "mn1": "2000-08-23T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "dia",
+      "yahooSymbol": "DIA",
+      "name": "DIA",
+      "code": "DIA",
+      "description": "SPDR Dow Jones Industrial ETF",
+      "category": "Stocks/ETFs",
+      "aliases": "dia dow etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1998-01-20T00:00:00.000Z",
+        "mn1": "1998-01-20T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "dx-y.nyb",
+      "yahooSymbol": "DX-Y.NYB",
+      "name": "DXY / DX-Y.NYB",
+      "code": "DX-Y.NYB",
+      "description": "US Dollar Index (DXY)",
+      "category": "Indices",
+      "aliases": "dxy dollar index",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1971-01-04T00:00:00.000Z",
+        "mn1": "1971-01-04T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "eth-usd",
+      "yahooSymbol": "ETH-USD",
+      "name": "ETH/USD",
+      "code": "ETH-USD",
+      "description": "Ethereum USD (Yahoo)",
+      "category": "Crypto",
+      "aliases": "ethusd ethereum eth",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2017-11-09T00:00:00.000Z",
+        "mn1": "2017-11-09T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "eurusd=x",
+      "yahooSymbol": "EURUSD=X",
+      "name": "EUR/USD",
+      "code": "EURUSD-X",
+      "description": "Euro vs US Dollar",
+      "category": "Forex",
+      "aliases": "eurusd eur",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-12-01T00:00:00.000Z",
+        "mn1": "2003-12-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "gbpusd=x",
+      "yahooSymbol": "GBPUSD=X",
+      "name": "GBP/USD",
+      "code": "GBPUSD-X",
+      "description": "British Pound vs US Dollar",
+      "category": "Forex",
+      "aliases": "gbpusd gbp",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-12-01T00:00:00.000Z",
+        "mn1": "2003-12-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "gc=f",
+      "yahooSymbol": "GC=F",
+      "name": "GC=F",
+      "code": "GC-F",
+      "description": "Gold Futures (COMEX)",
+      "category": "Metals/Cmdty",
+      "aliases": "gold xau xauusd emas",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-08-30T00:00:00.000Z",
+        "mn1": "2000-08-30T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "gld",
+      "yahooSymbol": "GLD",
+      "name": "GLD",
+      "code": "GLD",
+      "description": "SPDR Gold Shares ETF",
+      "category": "Stocks/ETFs",
+      "aliases": "gld gold etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2004-11-18T00:00:00.000Z",
+        "mn1": "2004-11-18T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "googl",
+      "yahooSymbol": "GOOGL",
+      "name": "GOOGL",
+      "code": "GOOGL",
+      "description": "Alphabet Inc. Class A",
+      "category": "Stocks/ETFs",
+      "aliases": "googl google alphabet",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2004-08-19T00:00:00.000Z",
+        "mn1": "2004-08-19T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "goto.jk",
+      "yahooSymbol": "GOTO.JK",
+      "name": "GOTO.JK",
+      "code": "GOTO.JK",
+      "description": "GoTo Gojek Tokopedia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "goto gojek tokopedia indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2022-04-11T00:00:00.000Z",
+        "mn1": "2022-04-11T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "ibit",
+      "yahooSymbol": "IBIT",
+      "name": "IBIT",
+      "code": "IBIT",
+      "description": "iShares Bitcoin Trust ETF",
+      "category": "Stocks/ETFs",
+      "aliases": "ibit bitcoin btc etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2024-01-11T00:00:00.000Z",
+        "mn1": "2024-01-11T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "icbp.jk",
+      "yahooSymbol": "ICBP.JK",
+      "name": "ICBP.JK",
+      "code": "ICBP.JK",
+      "description": "Indofood CBP Sukses Makmur",
+      "category": "Stocks/ETFs",
+      "aliases": "icbp indofood indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2010-10-07T00:00:00.000Z",
+        "mn1": "2010-10-07T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "indf.jk",
+      "yahooSymbol": "INDF.JK",
+      "name": "INDF.JK",
+      "code": "INDF.JK",
+      "description": "Indofood Sukses Makmur",
+      "category": "Stocks/ETFs",
+      "aliases": "indf indofood indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-01-03T00:00:00.000Z",
+        "mn1": "2000-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "iwm",
+      "yahooSymbol": "IWM",
+      "name": "IWM",
+      "code": "IWM",
+      "description": "iShares Russell 2000 ETF",
+      "category": "Stocks/ETFs",
+      "aliases": "iwm russell etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-05-26T00:00:00.000Z",
+        "mn1": "2000-05-26T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "jpm",
+      "yahooSymbol": "JPM",
+      "name": "JPM",
+      "code": "JPM",
+      "description": "JPMorgan Chase & Co.",
+      "category": "Stocks/ETFs",
+      "aliases": "jpm jpmorgan bank",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1980-03-17T00:00:00.000Z",
+        "mn1": "1980-03-17T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "klbf.jk",
+      "yahooSymbol": "KLBF.JK",
+      "name": "KLBF.JK",
+      "code": "KLBF.JK",
+      "description": "Kalbe Farma Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "klbf kalbe indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-01-03T00:00:00.000Z",
+        "mn1": "2000-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "mdka.jk",
+      "yahooSymbol": "MDKA.JK",
+      "name": "MDKA.JK",
+      "code": "MDKA.JK",
+      "description": "Merdeka Copper Gold Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "mdka merdeka indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2015-06-19T00:00:00.000Z",
+        "mn1": "2015-06-19T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "meta",
+      "yahooSymbol": "META",
+      "name": "META",
+      "code": "META",
+      "description": "Meta Platforms Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "meta facebook",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2012-05-18T00:00:00.000Z",
+        "mn1": "2012-05-18T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "msft",
+      "yahooSymbol": "MSFT",
+      "name": "MSFT",
+      "code": "MSFT",
+      "description": "Microsoft Corporation",
+      "category": "Stocks/ETFs",
+      "aliases": "msft microsoft",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1986-03-13T00:00:00.000Z",
+        "mn1": "1986-03-13T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "nflx",
+      "yahooSymbol": "NFLX",
+      "name": "NFLX",
+      "code": "NFLX",
+      "description": "Netflix Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "nflx netflix",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2002-05-23T00:00:00.000Z",
+        "mn1": "2002-05-23T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "nvda",
+      "yahooSymbol": "NVDA",
+      "name": "NVDA",
+      "code": "NVDA",
+      "description": "NVIDIA Corporation",
+      "category": "Stocks/ETFs",
+      "aliases": "nvda nvidia ai",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1999-01-22T00:00:00.000Z",
+        "mn1": "1999-01-22T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "ptba.jk",
+      "yahooSymbol": "PTBA.JK",
+      "name": "PTBA.JK",
+      "code": "PTBA.JK",
+      "description": "Bukit Asam Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "ptba coal indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2002-12-23T00:00:00.000Z",
+        "mn1": "2002-12-23T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "qqq",
+      "yahooSymbol": "QQQ",
+      "name": "QQQ",
+      "code": "QQQ",
+      "description": "Invesco QQQ Trust (NASDAQ 100)",
+      "category": "Stocks/ETFs",
+      "aliases": "qqq nasdaq nas100 etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1999-03-10T00:00:00.000Z",
+        "mn1": "1999-03-10T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "si=f",
+      "yahooSymbol": "SI=F",
+      "name": "SI=F",
+      "code": "SI-F",
+      "description": "Silver Futures (COMEX)",
+      "category": "Metals/Cmdty",
+      "aliases": "silver xag xagusd perak",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-08-30T00:00:00.000Z",
+        "mn1": "2000-08-30T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "slv",
+      "yahooSymbol": "SLV",
+      "name": "SLV",
+      "code": "SLV",
+      "description": "iShares Silver Trust ETF",
+      "category": "Stocks/ETFs",
+      "aliases": "slv silver etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2006-04-28T00:00:00.000Z",
+        "mn1": "2006-04-28T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "sol-usd",
+      "yahooSymbol": "SOL-USD",
+      "name": "SOL/USD",
+      "code": "SOL-USD",
+      "description": "Solana USD (Yahoo)",
+      "category": "Crypto",
+      "aliases": "solusd solana sol",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2020-04-10T00:00:00.000Z",
+        "mn1": "2020-04-10T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "spy",
+      "yahooSymbol": "SPY",
+      "name": "SPY",
+      "code": "SPY",
+      "description": "SPDR S&P 500 ETF Trust",
+      "category": "Stocks/ETFs",
+      "aliases": "spy sp500 etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "1993-01-29T00:00:00.000Z",
+        "mn1": "1993-01-29T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "tlkm.jk",
+      "yahooSymbol": "TLKM.JK",
+      "name": "TLKM.JK",
+      "code": "TLKM.JK",
+      "description": "Telkom Indonesia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "tlkm telkom indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2004-09-29T00:00:00.000Z",
+        "mn1": "2004-09-29T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "tlt",
+      "yahooSymbol": "TLT",
+      "name": "TLT",
+      "code": "TLT",
+      "description": "iShares 20+ Year Treasury Bond ETF",
+      "category": "Bonds/Funds",
+      "aliases": "tlt treasury bond etf",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2002-07-30T00:00:00.000Z",
+        "mn1": "2002-07-30T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "tsla",
+      "yahooSymbol": "TSLA",
+      "name": "TSLA",
+      "code": "TSLA",
+      "description": "Tesla Inc.",
+      "category": "Stocks/ETFs",
+      "aliases": "tsla tesla",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2010-06-29T00:00:00.000Z",
+        "mn1": "2010-06-29T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "unvr.jk",
+      "yahooSymbol": "UNVR.JK",
+      "name": "UNVR.JK",
+      "code": "UNVR.JK",
+      "description": "Unilever Indonesia Tbk",
+      "category": "Stocks/ETFs",
+      "aliases": "unvr unilever indonesia idx",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2000-01-03T00:00:00.000Z",
+        "mn1": "2000-01-03T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "usdidr=x",
+      "yahooSymbol": "USDIDR=X",
+      "name": "USD/IDR",
+      "code": "USDIDR-X",
+      "description": "US Dollar vs Indonesian Rupiah",
+      "category": "Forex",
+      "aliases": "usdidr rupiah idr",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-12-01T00:00:00.000Z",
+        "mn1": "2003-12-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "usdjpy=x",
+      "yahooSymbol": "USDJPY=X",
+      "name": "USD/JPY",
+      "code": "USDJPY-X",
+      "description": "US Dollar vs Japanese Yen",
+      "category": "Forex",
+      "aliases": "usdjpy jpy",
+      "startDates": {
+        "m1": "2026-12-13T00:00:00.000Z",
+        "m5": "2026-10-22T00:00:00.000Z",
+        "m15": "2026-10-22T00:00:00.000Z",
+        "m30": "2026-10-22T00:00:00.000Z",
+        "h1": "2024-12-21T00:00:00.000Z",
+        "d1": "2003-12-01T00:00:00.000Z",
+        "mn1": "2003-12-01T00:00:00.000Z"
+      }
+    }
+  ]
+}
